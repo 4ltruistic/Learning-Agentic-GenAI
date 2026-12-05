@@ -112,23 +112,23 @@ while True:
         break
 
     if(user_input=="add"):
-        vector_db= generate_embeddings()
+        updated_db= generate_embeddings()
+        if updated_db is not None:
+            vector_db=updated_db
+        Retreiver = vector_db.as_retriever(
+            search_type="similarity",
+            search_kwargs={"k": 3}
+        )
         continue
 
-
-    chat_history.append(
-        HumanMessage(content=user_input)
-    )
-    if(len(chat_history)>10):
-        chat_history=chat_history[-10:]
-
+    if len(chat_history) > 10:
+        del chat_history[:-10]
 
     print("=="*20)
     # print(f"YOU: {user_input}")
     context_respone=Retreiver.invoke(user_input)
-    # for i, doc in enumerate(context_respone):
-    #     context.append(doc.page_content)
-    
+
+
     context="\n\n".join(
         doc.page_content for doc in context_respone
     )
